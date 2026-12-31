@@ -1,10 +1,10 @@
 # FlipPlay API & Frontend — Modul 6
 
-FlipPlay adalah katalog **anime, drama, manga, dan light novel**. Pengguna bisa menjelajahi katalog dan menyimpan judul ke koleksi pribadi beserta progresnya. Akun **creator** punya **Creator Studio** untuk menambah, mengedit, dan menghapus konten miliknya sendiri, termasuk mengunggah cover.
+FlipPlay adalah katalog **anime, drama, manga, dan light novel**. Pengguna bisa menjelajahi katalog dan menyimpan judul ke koleksi pribadi beserta progresnya. Akun **creator** punya **Creator Studio** untuk menambah, mengedit, dan menghapus konten miliknya sendiri, termasuk mengunggah cover. Konten baru selalu berstatus **draft** dan baru tampil di katalog setelah dipublikasikan oleh creator pemiliknya atau **admin**.
 
 Repositori ini berisi dua bagian:
 
-- **Backend**: REST API Laravel 12 dengan autentikasi JWT dan RBAC (role `user` / `creator`). Kodenya ada di root folder ini.
+- **Backend**: REST API Laravel 12 dengan autentikasi JWT dan RBAC (role `user` / `creator` / `admin`). Kodenya ada di root folder ini.
 - **Frontend**: Vite + JavaScript murni + Tailwind CSS v4, multi-halaman, ada di folder `frontend/`.
 
 ## Teknologi
@@ -40,6 +40,8 @@ php artisan storage:link
 php artisan serve               # http://127.0.0.1:8000
 ```
 
+> **Sudah punya database dari versi sebelumnya?** Jangan jalankan `--seed` lagi. Cukup `php artisan migrate` (menambah kolom `publication_status`, konten lama otomatis `published`) dan `php artisan db:seed --class=AdminSeeder` (membuat akun admin).
+
 `storage:link` membuat `public/storage`, supaya file cover di `storage/app/public/covers` bisa dibuka lewat URL.
 
 ## Menjalankan frontend
@@ -64,6 +66,7 @@ Dibuat oleh `php artisan migrate --seed`:
 | user | `habibi@flipplay.id` | `password123` |
 | user | `iqbal@flipplay.id` | `password123` |
 | creator | `creator@flipplay.id` | `password123` |
+| admin | `admin@flipplay.id` | `password123` |
 
 Akun yang dibuat lewat halaman **Daftar** selalu ber-role `user`. Kolom `role` tidak ada di `$fillable`, jadi tidak bisa diisi dari request.
 
@@ -96,7 +99,8 @@ flipplay-api/
 ├── app/
 │   ├── Http/Controllers/     AuthController, MediaController, CreatorStudioController,
 │   │                         CollectionController, UserController
-│   ├── Http/Middleware/      CheckRole (RBAC), ForceJsonResponse, ParseMultipartPatch
+│   ├── Http/Middleware/      CheckRole (RBAC), ForceJsonResponse, ParseMultipartPatch,
+│   │                         EnsureMediaIsPublished (draft = 404)
 │   ├── Http/Requests/        Validasi (pesan media di Concerns/MediaValidationMessages.php)
 │   ├── Http/Resources/       MediaResource, UserResource, CollectionItemResource
 │   └── Models/               User (JWTSubject), Media
@@ -108,7 +112,7 @@ flipplay-api/
 └── frontend/
     ├── index.html            Katalog (halaman utama)
     ├── login.html, register.html
-    ├── creator-studio.html   Khusus role creator
+    ├── creator-studio.html   Khusus role creator & admin
     ├── src/lib/api.js        Base URL + apiFetch()
     ├── src/lib/auth.js       Sesi, route guard, penanganan 401, logout
     ├── src/lib/ui.js         Header, pesan, loading, error per field
@@ -126,17 +130,18 @@ Base URL: `http://127.0.0.1:8000/api`. Kirim header `Accept: application/json`. 
 | POST | `/auth/login` | Tidak | - | Login `{ email, password }`. 200 `{ message, user, token, token_type, expires_in }`. Kredensial salah dibalas 401. |
 | GET | `/auth/me` | Ya | semua | Profil pengguna yang sedang login. |
 | POST | `/auth/logout` | Ya | semua | Logout. Token dimasukkan ke blacklist, sehingga token lama dibalas 401. |
-| GET | `/media` | Tidak | - | Katalog publik. Query: `search`, `type`, `sort=top`, `limit`. Respons `{ data: [...] }` tanpa pagination. |
-| GET | `/media/{id}` | Tidak | - | Detail media + `collected_by` (hanya `id`, `username`, `progress`). |
+| GET | `/media` | Tidak | - | Katalog publik, hanya media `published`. Query: `search`, `type`, `sort=top`, `limit`. Respons `{ data: [...] }` tanpa pagination. |
+| GET | `/media/{id}` | Tidak | - | Detail media + `collected_by` (hanya `id`, `username`, `progress`). Draft dibalas 404. |
 | GET | `/users` | Ya | semua | Daftar pengguna + jumlah koleksi. |
 | GET | `/users/{id}` | Ya | semua | Detail pengguna + koleksinya. |
 | GET | `/collection` | Ya | user, creator | Koleksi milik pengguna yang login. |
-| POST | `/collection` | Ya | user, creator | Tambah `{ media_id }`. Hasilnya 201, 409 jika sudah ada, atau 422 jika media tidak ada. |
+| POST | `/collection` | Ya | user, creator | Tambah `{ media_id }`. Hasilnya 201, 409 jika sudah ada, atau 422 jika media tidak ada / masih draft. |
 | PATCH | `/collection/{media_id}` | Ya | user, creator | Ubah `{ progress }`. Dibalas 422 jika melebihi total episode/chapter. |
 | DELETE | `/collection/{media_id}` | Ya | user, creator | Hapus dari koleksi. Dibalas 404 jika tidak ada di koleksi. |
-| GET | `/creator/media` | Ya | creator | Daftar media milik creator. |
-| POST | `/creator/media` | Ya | creator | Tambah media (JSON atau FormData + `cover`). Hasilnya 201. |
-| GET | `/creator/media/{id}` | Ya | creator | Detail media milik sendiri. Dibalas 403 jika milik creator lain. |
+| GET | `/creator/media` | Ya | creator, admin | Daftar media milik creator beserta `publication_status`. Admin melihat semua media. |
+| POST | `/creator/media` | Ya | creator | Tambah media (JSON atau FormData + `cover`). Hasilnya 201, status selalu `draft`. |
+| PATCH | `/creator/media/{id}/status` | Ya | creator, admin | Ubah status `{ publication_status: "draft" \| "published" }`. Nilai lain dibalas 422, milik creator lain 403. |
+| GET | `/creator/media/{id}` | Ya | creator, admin | Detail media milik sendiri. Dibalas 403 jika milik creator lain. |
 | PUT/PATCH | `/creator/media/{id}` | Ya | creator | Ubah media. Untuk FormData, kirim **POST + `_method=PATCH`**. Tanpa file baru, cover lama dipertahankan. |
 | DELETE | `/creator/media/{id}` | Ya | creator | Hapus media beserta file cover-nya. |
 
@@ -151,6 +156,14 @@ Base URL: `http://127.0.0.1:8000/api`. Kirim header `Accept: application/json`. 
 
 Pada respons, field khusus jenis ada di dalam `details`, dan `is_ongoing` berubah menjadi `details.status` (`"Ongoing"` / `"Tamat"`). `cover_url` bernilai `null` jika belum ada cover.
 
+### Status publikasi
+
+- Hanya ada dua status: `draft` dan `published` (divalidasi API dan dibatasi kolom enum di database).
+- Status awal ditentukan backend. `publication_status` yang dikirim lewat tambah/edit media diabaikan; status hanya berubah lewat `PATCH /creator/media/{id}/status`.
+- Draft tetap tersimpan dan tampil di Creator Studio, tetapi tidak bisa diakses lewat `/media`, `/collection`, maupun `/users/{id}`.
+- Jika media yang sudah dikoleksi dikembalikan menjadi draft, media itu disembunyikan dari koleksi. Progresnya tetap tersimpan dan muncul lagi setelah dipublikasikan ulang.
+- Admin melihat semua media dan mengatur statusnya, tetapi tidak bisa menambah, mengedit, atau menghapus media.
+
 **Kode status error:**
 
 | Status | Arti |
@@ -162,7 +175,13 @@ Pada respons, field khusus jenis ada di dalam `details`, dan `is_ongoing` beruba
 | 409 | Media sudah ada di koleksi |
 | 422 | Validasi gagal: `{ message, errors: { field: [pesan] } }` |
 
+## Pengujian otomatis backend
+
+`vendor/bin/phpunit` menjalankan uji status publikasi memakai SQLite di memori, jadi tidak menyentuh database MySQL.
+
 ## Pengujian API dengan Postman
+
+Khusus demo status publikasi, import `postman/FlipPlay API - Status Publikasi.postman_collection.json` lalu **Run collection** (tidak perlu memilih file). Uji lengkap seluruh API ada di collection berikut.
 
 File: `postman/FlipPlay API - Modul 6.postman_collection.json` (Collection v2.1).
 

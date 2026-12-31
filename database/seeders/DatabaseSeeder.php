@@ -52,6 +52,12 @@ class DatabaseSeeder extends Seeder
 
         // [Modul 5] Buat akun creator, lalu jadikan dia pemilik semua media katalog
         $this->call(CreatorSeeder::class);
-        Media::query()->update(['creator_id' => User::where('email', 'creator@flipplay.id')->value('id')]);
+        Media::query()->update([
+            'creator_id'         => User::where('email', 'creator@flipplay.id')->value('id'),
+            'publication_status' => Media::STATUS_PUBLISHED, // [Status Publikasi] katalog awal langsung tampil
+        ]);
+
+        // [Status Publikasi] Akun admin
+        $this->call(AdminSeeder::class);
     }
 }

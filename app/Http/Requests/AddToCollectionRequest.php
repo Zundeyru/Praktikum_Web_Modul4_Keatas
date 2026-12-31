@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Media;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class AddToCollectionRequest extends FormRequest
 {
@@ -14,7 +16,11 @@ class AddToCollectionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'media_id' => 'required|integer|exists:media,id',
+            // [Status Publikasi] media draft dianggap tidak ada
+            'media_id' => [
+                'required', 'integer',
+                Rule::exists('media', 'id')->where('publication_status', Media::STATUS_PUBLISHED),
+            ],
         ];
     }
 

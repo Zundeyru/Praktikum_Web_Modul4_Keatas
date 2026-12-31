@@ -1,6 +1,7 @@
-// Creator Studio: daftar, tambah, edit, hapus media milik creator (/api/creator/media).
+// Creator Studio: daftar, tambah, edit, hapus, dan status publikasi media (/api/creator/media).
+// Admin hanya melihat semua konten dan mengatur status publikasinya.
 import { apiFetch } from '../lib/api.js';
-import { requireCreator } from '../lib/auth.js';
+import { getRole, requireStudioAccess } from '../lib/auth.js';
 import {
   clearAlert, clearFieldErrors, coverPoster, el, errorMessage, renderFooter, renderHeader, setButtonLoading,
   showAlert, showFieldErrors, showFlash, showLoading, toast,
@@ -30,6 +31,10 @@ const coverPreviewImg = document.getElementById('cover-preview-img');
 const coverPreviewCaption = document.getElementById('cover-preview-caption');
 const mediaList = document.getElementById('media-list');
 const listCount = document.getElementById('list-count');
+const draftHint = document.getElementById('draft-hint');
+
+// [Status Publikasi] Hanya untuk tampilan. Hak akses sebenarnya tetap diperiksa backend.
+const isAdmin = getRole() === 'admin';
 
 // null = mode tambah, angka = id media yang sedang diedit
 let editingId = null;
@@ -37,13 +42,22 @@ let editingType = null;
 let previewUrl = null;
 
 // ===== Route guard: dijalankan SEBELUM isi halaman ditampilkan =====
-if (requireCreator()) {
+if (requireStudioAccess()) {
   renderHeader('creator');
   renderFooter();
+  if (isAdmin) setupAdminView();
   studioPage.hidden = false;
   showFlash(pageAlert);
   updateTypeFields();
   loadMyMedia();
+}
+
+// Admin tidak menambah atau mengedit konten, jadi form disembunyikan
+function setupAdminView() {
+  document.getElementById('form-section').hidden = true;
+  document.getElementById('studio-grid').classList.remove('lg:grid-cols-[minmax(0,26rem)_1fr]');
+  document.getElementById('studio-title').textContent = 'Kelola publikasi konten';
+  document.getElementById('list-title').textContent = 'Semua konten';
 }
 
 // ===== Tampilkan field sesuai jenis media =====
@@ -176,6 +190,7 @@ function startEdit(media) {
   formTitle.textContent = `Edit: ${media.title}`;
   submitButton.textContent = 'Simpan perubahan';
   typeHint.hidden = false;
+  draftHint.hidden = true;
   cancelEditButton.hidden = false;
   updateTypeFields();
   form.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -196,6 +211,7 @@ function resetForm() {
   formTitle.textContent = 'Tambah konten';
   submitButton.textContent = 'Simpan konten';
   typeHint.hidden = true;
+  draftHint.hidden = false;
   cancelEditButton.hidden = true;
   updateTypeFields();
 }
@@ -220,6 +236,35 @@ async function deleteMedia(media, button) {
   }
 }
 
+// ===== Status publikasi =====
+async function changeStatus(media, button) {
+  if (button.disabled) return; // cegah klik ganda
+
+  const nextStatus = media.publication_status === 'published' ? 'draft' : 'published';
+  setButtonLoading(button, true, 'Memproses...');
+  try {
+    const result = await apiFetch(`/creator/media/${media.id}/status`, {
+      method: 'PATCH',
+      body: { publication_status: nextStatus },
+    });
+    toast(result.message, 'success');
+    await loadMyMedia();
+  } catch (error) {
+    toast(errorMessage(error), 'error');
+  } finally {
+    setButtonLoading(button, false);
+  }
+}
+
+function statusBadge(media) {
+  const published = media.publication_status === 'published';
+  return el('span', {
+    class: `shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${published ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-400/15 text-amber-300'}`,
+    'data-testid': 'studio-status',
+    text: published ? 'Published' : 'Draft',
+  });
+}
+
 // ===== Daftar konten milik creator =====
 async function loadMyMedia() {
   showLoading(mediaList, 'Memuat konten Anda...');
@@ -241,11 +286,12 @@ async function loadMyMedia() {
 }
 
 function renderList(items) {
-  listCount.textContent = `${items.length} konten`;
+  const publishedCount = items.filter((m) => m.publication_status === 'published').length;
+  listCount.textContent = `${items.length} konten · ${publishedCount} published · ${items.length - publishedCount} draft`;
 
   if (items.length === 0) {
     mediaList.replaceChildren(
-      el('div', { class: 'card px-6 py-10 text-center text-slate-400', 'data-state': 'empty', text: 'Belum ada konten. Tambahkan lewat form di samping.' }),
+      el('div', { class: 'card px-6 py-10 text-center text-slate-400', 'data-state': 'empty', text: isAdmin ? 'Belum ada konten.' : 'Belum ada konten. Tambahkan lewat form di samping.' }),
     );
     return;
   }
@@ -264,13 +310,25 @@ function listItem(media) {
   const deleteButton = el('button', { type: 'button', class: 'btn btn-danger px-3 py-1.5', 'data-testid': 'delete-button', text: 'Hapus' });
   deleteButton.addEventListener('click', () => deleteMedia(media, deleteButton));
 
-  return el('li', { class: 'card flex items-center gap-4 p-3', 'data-media-id': media.id, 'data-testid': 'studio-item' }, [
+  const isPublished = media.publication_status === 'published';
+  const statusButton = el('button', {
+    type: 'button',
+    class: `btn px-3 py-1.5 ${isPublished ? 'btn-ghost' : 'btn-primary'}`,
+    'data-testid': 'status-button',
+    text: isPublished ? 'Jadikan draft' : 'Publikasikan',
+  });
+  statusButton.addEventListener('click', () => changeStatus(media, statusButton));
+
+  return el('li', { class: 'card flex flex-wrap items-center gap-4 p-3', 'data-media-id': media.id, 'data-testid': 'studio-item' }, [
     thumb,
-    el('div', { class: 'min-w-0 flex-1' }, [
-      el('p', { class: 'truncate font-semibold', 'data-testid': 'studio-title', text: media.title }),
+    el('div', { class: 'min-w-40 flex-1' }, [
+      el('div', { class: 'flex items-center gap-2' }, [
+        el('p', { class: 'truncate font-semibold', 'data-testid': 'studio-title', text: media.title }),
+        statusBadge(media),
+      ]),
       el('p', { class: 'text-xs text-slate-400', text: `${media.type_label} · ${media.release_year} · ★ ${Number(media.rating).toFixed(1)}` }),
-      el('p', { class: 'text-xs text-slate-500', text: media.total_units }),
+      el('p', { class: 'text-xs text-slate-500', text: isAdmin ? `${media.total_units} · oleh ${media.creator?.username ?? '-'}` : media.total_units }),
     ]),
-    el('div', { class: 'flex shrink-0 flex-col gap-2 sm:flex-row' }, [editButton, deleteButton]),
+    el('div', { class: 'flex shrink-0 flex-wrap gap-2' }, isAdmin ? [statusButton] : [statusButton, editButton, deleteButton]),
   ]);
 }

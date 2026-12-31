@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\CheckRole;
+use App\Http\Middleware\EnsureMediaIsPublished;
 use App\Http\Middleware\ForceJsonResponse;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
@@ -21,7 +22,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->api(prepend: [ForceJsonResponse::class]);
 
         // [Modul 5] Alias middleware RBAC: role:user,creator
-        $middleware->alias(['role' => CheckRole::class]);
+        // [Status Publikasi] published: {media} yang masih draft dibalas 404
+        $middleware->alias([
+            'role'      => CheckRole::class,
+            'published' => EnsureMediaIsPublished::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

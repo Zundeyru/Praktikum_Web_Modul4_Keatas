@@ -14,6 +14,7 @@ class MediaResource extends JsonResource
             'title'        => $this->title,
             'type'         => $this->type,
             'type_label'   => $this->getTypeLabel(),
+            'publication_status' => $this->publication_status, // [Status Publikasi] draft | published
             'release_year' => $this->release_year,
             'rating'       => $this->rating,
             'genres'       => $this->genres ?? [],

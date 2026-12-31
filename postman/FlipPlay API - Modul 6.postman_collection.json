@@ -903,6 +903,67 @@
           }
         },
         {
+          "name": "Publikasikan anime cover",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Status publikasi published', () => pm.expect(json.data.publication_status).to.eql('published'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_creator}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"publication_status\": \"published\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/creator/media/{{media_cover_id}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "creator",
+                "media",
+                "{{media_cover_id}}",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Media baru tampil di GET /media",
           "event": [
             {
@@ -1332,6 +1393,67 @@
         ]
       },
       "item": [
+        {
+          "name": "Publikasikan light novel (token creator)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Status publikasi published', () => pm.expect(json.data.publication_status).to.eql('published'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_creator}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"publication_status\": \"published\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/creator/media/{{media_ln_id}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "creator",
+                "media",
+                "{{media_ln_id}}",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
         {
           "name": "Tambah ke koleksi",
           "event": [

@@ -36,6 +36,12 @@ class User extends Authenticatable implements JWTSubject
         return ['role' => $this->role];
     }
 
+    // [Status Publikasi]
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
     // [Modul 5] Media yang dibuat oleh creator ini
     public function createdMedia(): HasMany
     {
@@ -43,9 +49,12 @@ class User extends Authenticatable implements JWTSubject
     }
 
     // RELASI many-to-many: dulu array $collection berisi CollectionItem
+    // [Status Publikasi] Media yang kembali menjadi draft disembunyikan. Progresnya tetap
+    // tersimpan dan muncul lagi setelah media dipublikasikan ulang.
     public function collection(): BelongsToMany
     {
         return $this->belongsToMany(Media::class, 'collections')
+            ->published()
             ->withPivot('progress')
             ->withTimestamps();
     }

@@ -18,10 +18,11 @@ Route::prefix('auth')->group(function () {
     });
 });
 
-// [Modul 5] Katalog publik (tanpa login)
+// [Modul 5] Katalog publik (tanpa login). [Status Publikasi] hanya media published
 Route::apiResource('media', MediaController::class)
     ->only(['index', 'show'])
-    ->parameters(['media' => 'media']);
+    ->parameters(['media' => 'media'])
+    ->middleware('published');
 
 // [Modul 5] Wajib login. Urutan middleware: auth:api dulu, baru role.
 Route::middleware('auth:api')->group(function () {
@@ -30,16 +31,24 @@ Route::middleware('auth:api')->group(function () {
     Route::get('users/{user}', [UserController::class, 'show']);
 
     // Koleksi milik user yang login (role user & creator)
-    Route::middleware('role:user,creator')->group(function () {
+    Route::middleware(['role:user,creator', 'published'])->group(function () {
         Route::get('collection', [CollectionController::class, 'index']);
         Route::post('collection', [CollectionController::class, 'store']);
         Route::patch('collection/{media}', [CollectionController::class, 'update']);
         Route::delete('collection/{media}', [CollectionController::class, 'destroy']);
     });
 
-    // Creator Studio (hanya role creator). [Modul 5] ParseMultipartPatch: upload file via PATCH
+    // [Status Publikasi] Creator Studio: lihat konten + atur status publikasi (role creator & admin)
+    Route::middleware(['role:creator,admin', \App\Http\Middleware\ParseMultipartPatch::class])->prefix('creator')->group(function () {
+        Route::get('media', [CreatorStudioController::class, 'index'])->name('creator.media.index');
+        Route::get('media/{media}', [CreatorStudioController::class, 'show'])->name('creator.media.show');
+        Route::patch('media/{media}/status', [CreatorStudioController::class, 'updateStatus'])->name('creator.media.status');
+    });
+
+    // Creator Studio: tambah, edit, hapus (hanya role creator). [Modul 5] ParseMultipartPatch: upload file via PATCH
     Route::middleware(['role:creator', \App\Http\Middleware\ParseMultipartPatch::class])->prefix('creator')->group(function () {
         Route::apiResource('media', CreatorStudioController::class)
+            ->only(['store', 'update', 'destroy'])
             ->parameters(['media' => 'media'])
             ->names('creator.media');
     });

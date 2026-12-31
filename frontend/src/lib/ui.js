@@ -1,6 +1,6 @@
 // Komponen tampilan bersama: header, pesan, loading, dan error per field.
 // Semua teks dari API dipasang lewat textContent (bukan innerHTML) untuk mencegah XSS.
-import { getRole, getUsername, isLoggedIn, logout, redirectTo, takeFlash } from './auth.js';
+import { canOpenStudio, getRole, getUsername, isLoggedIn, logout, redirectTo, takeFlash } from './auth.js';
 
 // ===== Pembuat elemen =====
 // el('p', { class: 'text-sm', text: 'Halo' }, [anak1, anak2])
@@ -37,8 +37,8 @@ export function renderHeader(activePage) {
     el('a', { href: '/index.html', class: linkClass('home'), text: 'Katalog' }),
   ]);
 
-  // Menu Creator Studio HANYA dibuat untuk role creator (user & tamu tidak punya elemen ini)
-  if (getRole() === 'creator') {
+  // Menu Creator Studio HANYA dibuat untuk role creator & admin (user & tamu tidak punya elemen ini)
+  if (canOpenStudio()) {
     nav.append(
       el('a', { href: '/creator-studio.html', class: linkClass('creator'), 'data-testid': 'nav-creator', text: 'Creator Studio' }),
     );

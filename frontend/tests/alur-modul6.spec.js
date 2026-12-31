@@ -165,6 +165,11 @@ test('Alur 14 langkah Modul 6', async ({ page, request }) => {
     await expect(item).toBeVisible();
     await expect(item.getByTestId('studio-cover')).toHaveAttribute('src', created.cover_url);
     await shot(page, '08b-konten-ditambahkan');
+
+    // Konten baru = draft, dipublikasikan dulu supaya tampil di katalog (langkah 9)
+    await expect(item.getByTestId('studio-status')).toHaveText('Draft');
+    await item.getByTestId('status-button').click();
+    await expect(item.getByTestId('studio-status')).toHaveText('Published');
   });
 
   await test.step('9. Halaman utama: konten baru tampil paling depan beserta cover', async () => {

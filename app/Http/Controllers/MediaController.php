@@ -12,6 +12,7 @@ class MediaController extends Controller
     public function index(Request $request)
     {
         $media = Media::query()
+            ->published() // [Status Publikasi] draft tidak tampil di katalog
             ->with('creator') // [Modul 5]
             ->when($request->filled('search'), fn ($q) => $q->where('title', 'like', '%' . $request->search . '%'))
             ->when($request->filled('type'), fn ($q) => $q->where('type', $request->type))
@@ -26,6 +27,7 @@ class MediaController extends Controller
         return MediaResource::collection($media);
     }
 
+    // [Status Publikasi] draft dibalas 404 oleh middleware 'published' (lihat routes/api.php)
     public function show(Media $media)
     {
         return new MediaResource($media->load('users', 'creator')); // [Modul 5] + creator

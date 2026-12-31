@@ -71,18 +71,23 @@ export function handleUnauthorized() {
   redirectTo('/login.html', message, 'error');
 }
 
+// [Status Publikasi] Creator Studio terbuka untuk creator dan admin
+export function canOpenStudio() {
+  return ['creator', 'admin'].includes(getRole());
+}
+
 // ===== Route guard Creator Studio =====
 // Mengembalikan true jika boleh masuk. Jika tidak, langsung dialihkan ke login.
-export function requireCreator() {
+export function requireStudioAccess() {
   if (!isLoggedIn()) {
-    redirectTo('/login.html', 'Silakan login dengan akun creator untuk membuka Creator Studio.', 'error');
+    redirectTo('/login.html', 'Silakan login dengan akun creator atau admin untuk membuka Creator Studio.', 'error');
     return false;
   }
 
-  if (getRole() !== 'creator') {
+  if (!canOpenStudio()) {
     redirectTo(
       '/login.html',
-      'Akses ditolak. Creator Studio hanya untuk akun creator. Silakan login dengan akun creator.',
+      'Akses ditolak. Creator Studio hanya untuk akun creator atau admin. Silakan login dengan akun yang sesuai.',
       'error',
     );
     return false;

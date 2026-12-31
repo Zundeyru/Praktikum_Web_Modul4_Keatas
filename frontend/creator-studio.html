@@ -25,15 +25,15 @@
       <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p class="text-sm font-semibold tracking-widest text-brand-300 uppercase">Creator Studio</p>
-          <h1 class="text-3xl font-extrabold tracking-tight">Kelola konten Anda</h1>
+          <h1 id="studio-title" class="text-3xl font-extrabold tracking-tight">Kelola konten Anda</h1>
         </div>
       </div>
 
       <div id="page-alert" class="mb-6" hidden></div>
 
-      <div class="grid gap-6 lg:grid-cols-[minmax(0,26rem)_1fr]">
+      <div id="studio-grid" class="grid gap-6 lg:grid-cols-[minmax(0,26rem)_1fr]">
         <!-- ===== Form tambah / edit ===== -->
-        <section class="card h-fit p-5 lg:sticky lg:top-20" aria-labelledby="form-title">
+        <section id="form-section" class="card h-fit p-5 lg:sticky lg:top-20" aria-labelledby="form-title">
           <div class="mb-4 flex items-center justify-between gap-2">
             <h2 id="form-title" class="text-lg font-bold">Tambah konten</h2>
             <button id="cancel-edit" type="button" class="btn btn-ghost px-3 py-1" hidden>Batal edit</button>
@@ -142,6 +142,8 @@
             </div>
 
             <div id="form-alert" hidden></div>
+
+            <p id="draft-hint" class="text-xs text-slate-400">Konten baru disimpan sebagai draft. Klik "Publikasikan" di daftar konten agar tampil di katalog.</p>
 
             <button id="submit-button" type="submit" class="btn btn-primary w-full">Simpan konten</button>
           </form>
