@@ -1,0 +1,6 @@
+# [Modul 6] Jangan commit file ini
+node_modules
+dist
+.env
+test-results
+playwright-report

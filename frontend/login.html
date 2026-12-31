@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FlipPlay — Login</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <!-- Peringatan jika halaman tidak dibuka lewat Vite (misalnya Live Server) -->
+    <script>
+      window.addEventListener('load', function () {
+        if (getComputedStyle(document.body).backgroundColor !== 'rgba(0, 0, 0, 0)') return;
+        var box = document.createElement('div');
+        box.style.cssText = 'margin:16px;padding:16px;border:2px solid #e11d48;border-radius:8px;font:16px/1.5 sans-serif;background:#fff1f2;color:#111';
+        box.innerHTML = '<b>Halaman ini harus dibuka lewat Vite, bukan Live Server.</b><br>Jalankan <code>npm run dev</code> di folder <code>frontend</code>, lalu buka <a href="http://localhost:5173/">http://localhost:5173</a>.';
+        document.body.prepend(box);
+      });
+    </script>
+  </head>
+  <body>
+    <header id="app-header" class="sticky top-0 z-40 border-b border-white/5 bg-slate-950/80 backdrop-blur"></header>
+
+    <main class="relative overflow-hidden">
+      <div class="glow" aria-hidden="true"></div>
+
+      <div class="relative mx-auto grid min-h-[calc(100vh-4rem)] max-w-6xl items-center gap-12 px-4 py-10 lg:grid-cols-2">
+        <!-- Panel brand (hanya layar lebar) -->
+        <section class="hidden lg:block">
+          <p class="eyebrow">Selamat datang kembali</p>
+          <h1 class="mt-3 text-5xl leading-tight font-extrabold tracking-tight">
+            Lanjutkan tontonan dan bacaan <span class="text-gradient">favoritmu.</span>
+          </h1>
+          <p class="mt-4 max-w-md text-lg text-slate-400">Satu tempat untuk anime, drama, manga, dan light novel, lengkap dengan catatan progresmu.</p>
+
+          <div class="poster-stack mt-10" aria-hidden="true">
+            <div class="poster bg-linear-to-br from-rose-500 to-purple-900"><span>Anime</span></div>
+            <div class="poster bg-linear-to-br from-sky-500 to-indigo-900"><span>Drama</span></div>
+            <div class="poster bg-linear-to-br from-amber-400 to-red-900"><span>Manga</span></div>
+            <div class="poster bg-linear-to-br from-emerald-400 to-teal-900"><span>Light Novel</span></div>
+          </div>
+        </section>
+
+        <!-- Form login -->
+        <section class="w-full max-w-md justify-self-center lg:justify-self-end">
+          <div id="page-alert" class="mb-4" hidden></div>
+
+          <div class="card-glass p-6 sm:p-8">
+            <h2 class="text-2xl font-bold">Masuk ke FlipPlay</h2>
+            <p class="mt-1 text-sm text-slate-400">Gunakan email dan password akun Anda.</p>
+
+            <!-- Info jika masih ada sesi aktif (tidak dialihkan, supaya tidak terjadi redirect berulang) -->
+            <p id="session-info" class="alert alert-info mt-4" hidden></p>
+
+            <form id="login-form" class="mt-6 space-y-4" novalidate>
+              <div>
+                <label for="email" class="label">Email</label>
+                <input id="email" name="email" type="email" class="input" placeholder="nama@flipplay.id" autocomplete="email" />
+                <p class="field-error" data-error-for="email" hidden></p>
+              </div>
+              <div>
+                <label for="password" class="label">Password</label>
+                <input id="password" name="password" type="password" class="input" placeholder="Minimal 8 karakter" autocomplete="current-password" />
+                <p class="field-error" data-error-for="password" hidden></p>
+              </div>
+              <div id="form-alert" hidden></div>
+              <button id="login-button" type="submit" class="btn btn-primary w-full py-2.5">Login</button>
+            </form>
+
+            <!-- Akun demo: klik untuk mengisi form otomatis -->
+            <div class="mt-6 border-t border-white/5 pt-5">
+              <p class="mb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase">Akun demo · password: password123</p>
+              <div class="grid gap-2 sm:grid-cols-2">
+                <button type="button" class="demo-account" data-email="habibi@flipplay.id">
+                  <span class="text-xs text-slate-400">Role user</span>
+                  <span class="font-medium">habibi@flipplay.id</span>
+                </button>
+                <button type="button" class="demo-account" data-email="creator@flipplay.id">
+                  <span class="text-xs text-brand-300">Role creator</span>
+                  <span class="font-medium">creator@flipplay.id</span>
+                </button>
+              </div>
+            </div>
+
+            <p class="mt-6 text-center text-sm text-slate-400">
+              Belum punya akun?
+              <a href="/register.html" class="font-semibold text-brand-400 hover:underline">Daftar di sini</a>
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="/src/pages/login.js"></script>
+  </body>
+</html>

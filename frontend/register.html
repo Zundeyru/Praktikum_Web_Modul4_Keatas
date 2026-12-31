@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FlipPlay — Daftar</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <!-- Peringatan jika halaman tidak dibuka lewat Vite (misalnya Live Server) -->
+    <script>
+      window.addEventListener('load', function () {
+        if (getComputedStyle(document.body).backgroundColor !== 'rgba(0, 0, 0, 0)') return;
+        var box = document.createElement('div');
+        box.style.cssText = 'margin:16px;padding:16px;border:2px solid #e11d48;border-radius:8px;font:16px/1.5 sans-serif;background:#fff1f2;color:#111';
+        box.innerHTML = '<b>Halaman ini harus dibuka lewat Vite, bukan Live Server.</b><br>Jalankan <code>npm run dev</code> di folder <code>frontend</code>, lalu buka <a href="http://localhost:5173/">http://localhost:5173</a>.';
+        document.body.prepend(box);
+      });
+    </script>
+  </head>
+  <body>
+    <header id="app-header" class="sticky top-0 z-40 border-b border-white/5 bg-slate-950/80 backdrop-blur"></header>
+
+    <main class="relative overflow-hidden">
+      <div class="glow" aria-hidden="true"></div>
+
+      <div class="relative mx-auto grid min-h-[calc(100vh-4rem)] max-w-6xl items-center gap-12 px-4 py-10 lg:grid-cols-2">
+        <!-- Panel brand (hanya layar lebar) -->
+        <section class="hidden lg:block">
+          <p class="eyebrow">Gratis, cukup 1 menit</p>
+          <h1 class="mt-3 text-5xl leading-tight font-extrabold tracking-tight">
+            Buat akun dan mulai <span class="text-gradient">koleksimu.</span>
+          </h1>
+          <ul class="mt-8 space-y-4 text-slate-300">
+            <li class="flex gap-3"><span class="check">✓</span> Simpan anime, drama, manga, dan light novel ke koleksi pribadi.</li>
+            <li class="flex gap-3"><span class="check">✓</span> Catat progres episode atau chapter yang sudah kamu nikmati.</li>
+            <li class="flex gap-3"><span class="check">✓</span> Temukan judul baru dari katalog yang terus bertambah.</li>
+          </ul>
+        </section>
+
+        <!-- Form register -->
+        <section class="w-full max-w-md justify-self-center lg:justify-self-end">
+          <div class="card-glass p-6 sm:p-8">
+            <h2 class="text-2xl font-bold">Buat akun FlipPlay</h2>
+            <p class="mt-1 text-sm text-slate-400">Akun baru otomatis memiliki role <strong class="text-slate-200">user</strong>.</p>
+
+            <form id="register-form" class="mt-6 space-y-4" novalidate>
+              <div>
+                <label for="username" class="label">Username</label>
+                <input id="username" name="username" type="text" class="input" placeholder="huruf, angka, - atau _" autocomplete="username" />
+                <p class="field-error" data-error-for="username" hidden></p>
+              </div>
+              <div>
+                <label for="email" class="label">Email</label>
+                <input id="email" name="email" type="email" class="input" placeholder="nama@email.com" autocomplete="email" />
+                <p class="field-error" data-error-for="email" hidden></p>
+              </div>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="password" class="label">Password</label>
+                  <input id="password" name="password" type="password" class="input" placeholder="Min. 8 karakter" autocomplete="new-password" />
+                  <p class="field-error" data-error-for="password" hidden></p>
+                </div>
+                <div>
+                  <label for="password_confirmation" class="label">Konfirmasi</label>
+                  <input id="password_confirmation" name="password_confirmation" type="password" class="input" placeholder="Ulangi password" autocomplete="new-password" />
+                  <p class="field-error" data-error-for="password_confirmation" hidden></p>
+                </div>
+              </div>
+              <div id="form-alert" hidden></div>
+              <button id="register-button" type="submit" class="btn btn-primary w-full py-2.5">Daftar</button>
+            </form>
+
+            <p class="mt-6 text-center text-sm text-slate-400">
+              Sudah punya akun?
+              <a href="/login.html" class="font-semibold text-brand-400 hover:underline">Login di sini</a>
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="/src/pages/register.js"></script>
+  </body>
+</html>

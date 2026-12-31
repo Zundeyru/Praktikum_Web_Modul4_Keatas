@@ -1,0 +1,2146 @@
+{
+  "info": {
+    "name": "FlipPlay API - Modul 6",
+    "description": "Pengujian REST API FlipPlay (Laravel 12 + JWT). Jalankan folder BERURUTAN (0 -> A -> B -> C -> D). Token, ID media, dan URL cover disimpan otomatis ke collection variables oleh script test. Nilai awal variabel token sengaja kosong.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "item": [
+    {
+      "name": "0. AUTH",
+      "item": [
+        {
+          "name": "Register berhasil",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// ID unik per run supaya collection bisa dijalankan berulang",
+                  "pm.collectionVariables.set('run_id', Date.now().toString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Role user', () => pm.expect(json.data.role).to.eql('user'));",
+                  "pm.test('Tanpa token', () => pm.expect(json).to.not.have.property('token'));",
+                  "pm.test('Ada message', () => pm.expect(json.message).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"user_{{run_id}}\",\n  \"email\": \"user_{{run_id}}@flipplay.test\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Register GAGAL: sudah terdaftar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
+                  "const json = pm.response.json();",
+                  "pm.test('errors.email ada', () => pm.expect(json.errors).to.have.property('email'));",
+                  "pm.test('errors.username ada', () => pm.expect(json.errors).to.have.property('username'));",
+                  "pm.test('Pesan email sudah terdaftar', () => pm.expect(json.errors.email[0]).to.eql('Email sudah terdaftar.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"user_{{run_id}}\",\n  \"email\": \"user_{{run_id}}@flipplay.test\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Register GAGAL: body kosong",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
+                  "const json = pm.response.json();",
+                  "pm.test('errors.username ada', () => pm.expect(json.errors).to.have.property('username'));",
+                  "pm.test('errors.email ada', () => pm.expect(json.errors).to.have.property('email'));",
+                  "pm.test('errors.password ada', () => pm.expect(json.errors).to.have.property('password'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Register GAGAL: konfirmasi password beda",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
+                  "const json = pm.response.json();",
+                  "pm.test('errors.password ada', () => pm.expect(json.errors).to.have.property('password'));",
+                  "pm.test('Pesan konfirmasi', () => pm.expect(json.errors.password).to.include('Konfirmasi password tidak cocok.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"beda_{{run_id}}\",\n  \"email\": \"beda_{{run_id}}@flipplay.test\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Register menyisipkan role creator (tetap user)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Role tetap user', () => pm.expect(json.data.role).to.eql('user'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"nakal_{{run_id}}\",\n  \"email\": \"nakal_{{run_id}}@flipplay.test\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\",\n  \"role\": \"creator\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login user (habibi)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Ada token', () => pm.expect(json.token).to.be.a('string').and.not.empty);",
+                  "pm.test('Role user', () => pm.expect(json.user.role).to.eql('user'));",
+                  "pm.collectionVariables.set('token_user', json.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"habibi@flipplay.id\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login creator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Ada token', () => pm.expect(json.token).to.be.a('string').and.not.empty);",
+                  "pm.test('Role creator', () => pm.expect(json.user.role).to.eql('creator'));",
+                  "pm.collectionVariables.set('token_creator', json.token);",
+                  "pm.collectionVariables.set('creator_id', json.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"creator@flipplay.id\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login GAGAL: password salah",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "const json = pm.response.json();",
+                  "pm.test('Pesan kredensial salah', () => pm.expect(json.message).to.eql('Email atau password salah'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"habibi@flipplay.id\",\n  \"password\": \"salah12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login GAGAL: body kosong",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
+                  "const json = pm.response.json();",
+                  "pm.test('errors.email ada', () => pm.expect(json.errors).to.have.property('email'));",
+                  "pm.test('errors.password ada', () => pm.expect(json.errors).to.have.property('password'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Me (profil user login)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Email habibi', () => pm.expect(json.data.email).to.eql('habibi@flipplay.id'));",
+                  "pm.test('Password tidak bocor', () => pm.expect(json.data).to.not.have.property('password'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_user}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A. MEDIA (publik)",
+      "auth": {
+        "type": "noauth"
+      },
+      "item": [
+        {
+          "name": "Semua media",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('data berupa array tidak kosong', () => pm.expect(json.data).to.be.an('array').that.is.not.empty);",
+                  "pm.test('Tanpa pagination', () => { pm.expect(json).to.not.have.property('links'); pm.expect(json).to.not.have.property('meta'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/media"
+          }
+        },
+        {
+          "name": "Cari judul (search=Spy)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Ada hasil', () => pm.expect(json.data).to.not.be.empty);",
+                  "pm.test('Semua judul mengandung Spy', () => json.data.forEach(m => pm.expect(m.title.toLowerCase()).to.include('spy')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/media?search=Spy"
+          }
+        },
+        {
+          "name": "Filter jenis (type=manga)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Ada hasil', () => pm.expect(json.data).to.not.be.empty);",
+                  "pm.test('Semua manga', () => json.data.forEach(m => pm.expect(m.type).to.eql('manga')));",
+                  "pm.test('is_ongoing jadi details.status', () => json.data.forEach(m => pm.expect(['Ongoing', 'Tamat']).to.include(m.details.status)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/media?type=manga"
+          }
+        },
+        {
+          "name": "Top rating (sort=top&limit=3)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Maksimal 3', () => pm.expect(json.data.length).to.be.at.most(3));",
+                  "pm.test('Urut rating menurun', () => { for (let i = 1; i < json.data.length; i++) pm.expect(json.data[i - 1].rating).to.be.at.least(json.data[i].rating); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/media?sort=top&limit=3"
+          }
+        },
+        {
+          "name": "Detail media (id 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('id 1', () => pm.expect(json.data.id).to.eql(1));",
+                  "pm.test('Ada details & cover_url', () => { pm.expect(json.data).to.have.property('details'); pm.expect(json.data).to.have.property('cover_url'); });",
+                  "pm.test('collected_by hanya id, username, progress', () => json.data.collected_by.forEach(u => pm.expect(Object.keys(u).sort()).to.eql(['id', 'progress', 'username'])));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/media/1"
+          }
+        },
+        {
+          "name": "GAGAL: media tidak ada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "const json = pm.response.json();",
+                  "pm.test('Ada message', () => pm.expect(json.message).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/media/999999"
+          }
+        },
+        {
+          "name": "GAGAL: POST ke route lama /media",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 405', () => pm.response.to.have.status(405));",
+                  "const json = pm.response.json();",
+                  "pm.test('Ada message', () => pm.expect(json.message).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/media",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Tidak Boleh\",\n  \"type\": \"anime\",\n  \"release_year\": 2024,\n  \"rating\": 8.2,\n  \"genres\": [\n    \"Action\",\n    \"Fantasy\"\n  ],\n  \"episodes\": 12,\n  \"studio\": \"Studio Uji\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "B. CREATOR STUDIO (token creator)",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{token_creator}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Daftar media milik creator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Array', () => pm.expect(json.data).to.be.an('array'));",
+                  "pm.test('Semua milik creator', () => json.data.forEach(m => pm.expect(m.creator.id).to.eql(Number(pm.collectionVariables.get('creator_id')))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media"
+          }
+        },
+        {
+          "name": "Detail media milik creator (id 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Pemilik = creator', () => pm.expect(json.data.creator.id).to.eql(Number(pm.collectionVariables.get('creator_id'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media/1"
+          }
+        },
+        {
+          "name": "Tambah anime (JSON)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Studio di details', () => pm.expect(json.data.details.studio).to.eql('Studio Uji'));",
+                  "pm.test('Default 24 menit/episode', () => pm.expect(json.data.details.minutes_per_episode).to.eql(24));",
+                  "pm.collectionVariables.set('media_anime_id', json.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Anime Uji {{run_id}}\",\n  \"type\": \"anime\",\n  \"release_year\": 2024,\n  \"rating\": 8.2,\n  \"genres\": [\n    \"Action\",\n    \"Fantasy\"\n  ],\n  \"episodes\": 12,\n  \"studio\": \"Studio Uji\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Tambah light novel (JSON)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Volumes di details', () => pm.expect(json.data.details.volumes).to.eql(10));",
+                  "pm.collectionVariables.set('media_ln_id', json.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"LN Uji {{run_id}}\",\n  \"type\": \"light_novel\",\n  \"release_year\": 2020,\n  \"rating\": 7.9,\n  \"genres\": [\n    \"Fantasy\"\n  ],\n  \"author\": \"Penulis Uji\",\n  \"chapters\": 120,\n  \"volumes\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Tambah manga (JSON)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('Status Ongoing', () => pm.expect(json.data.details.status).to.eql('Ongoing'));",
+                  "pm.collectionVariables.set('media_manga_id', json.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Manga Uji {{run_id}}\",\n  \"type\": \"manga\",\n  \"release_year\": 2021,\n  \"rating\": 8,\n  \"genres\": [\n    \"Action\"\n  ],\n  \"author\": \"Mangaka Uji\",\n  \"chapters\": 80,\n  \"is_ongoing\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Tambah anime + cover (FormData)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('cover_url terisi', () => pm.expect(json.data.cover_url).to.be.a('string').and.include('/storage/covers/'));",
+                  "pm.test('genres[] terbaca sebagai array', () => pm.expect(json.data.genres).to.eql(['Action', 'Fantasy']));",
+                  "pm.collectionVariables.set('media_cover_id', json.data.id);",
+                  "pm.collectionVariables.set('cover_url', json.data.cover_url);",
+                  "pm.collectionVariables.set('cover_path_old', json.data.cover_path);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "Anime Cover {{run_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "type",
+                  "value": "anime",
+                  "type": "text"
+                },
+                {
+                  "key": "release_year",
+                  "value": "2025",
+                  "type": "text"
+                },
+                {
+                  "key": "rating",
+                  "value": "8.9",
+                  "type": "text"
+                },
+                {
+                  "key": "genres[]",
+                  "value": "Action",
+                  "type": "text"
+                },
+                {
+                  "key": "genres[]",
+                  "value": "Fantasy",
+                  "type": "text"
+                },
+                {
+                  "key": "episodes",
+                  "value": "24",
+                  "type": "text"
+                },
+                {
+                  "key": "studio",
+                  "value": "Studio Cover",
+                  "type": "text"
+                },
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": "cover-1.png"
+                }
+              ]
+            },
+            "description": "Setelah import ke Postman, pilih ulang file cover-1.png di tab Body > form-data."
+          }
+        },
+        {
+          "name": "Media baru tampil di GET /media",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "const found = json.data.find(m => m.id === Number(pm.collectionVariables.get('media_cover_id')));",
+                  "pm.test('Media baru ada di katalog publik', () => pm.expect(found).to.exist);",
+                  "pm.test('cover_url sama', () => pm.expect(found.cover_url).to.eql(pm.collectionVariables.get('cover_url')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/media",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Buka cover_url",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Type image', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('image/'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{cover_url}}",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "GAGAL: judul kosong",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
+                  "const json = pm.response.json();",
+                  "pm.test('errors.title ada', () => pm.expect(json.errors).to.have.property('title'));",
+                  "pm.test('Pesan Indonesia', () => pm.expect(json.errors.title[0]).to.eql('Judul wajib diisi.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"type\": \"anime\",\n  \"release_year\": 2024,\n  \"rating\": 8.2,\n  \"genres\": [\n    \"Action\",\n    \"Fantasy\"\n  ],\n  \"episodes\": 12,\n  \"studio\": \"Studio Uji\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GAGAL: judul duplikat",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
+                  "const json = pm.response.json();",
+                  "pm.test('errors.title ada', () => pm.expect(json.errors).to.have.property('title'));",
+                  "pm.test('Pesan duplikat', () => pm.expect(json.errors.title[0]).to.eql('Media dengan judul dan jenis yang sama sudah ada di library.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Anime Uji {{run_id}}\",\n  \"type\": \"anime\",\n  \"release_year\": 2024,\n  \"rating\": 8.2,\n  \"genres\": [\n    \"Action\",\n    \"Fantasy\"\n  ],\n  \"episodes\": 12,\n  \"studio\": \"Studio Uji\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GAGAL: rating lebih dari 10",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
+                  "const json = pm.response.json();",
+                  "pm.test('errors.rating ada', () => pm.expect(json.errors).to.have.property('rating'));",
+                  "pm.test('Hanya rating yang salah', () => pm.expect(Object.keys(json.errors)).to.eql(['rating']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Rating Salah {{run_id}}\",\n  \"type\": \"anime\",\n  \"release_year\": 2024,\n  \"rating\": 11,\n  \"genres\": [\n    \"Action\",\n    \"Fantasy\"\n  ],\n  \"episodes\": 12,\n  \"studio\": \"Studio Uji\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GAGAL: cover bukan gambar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
+                  "const json = pm.response.json();",
+                  "pm.test('errors.cover ada', () => pm.expect(json.errors).to.have.property('cover'));",
+                  "pm.test('Pesan cover', () => pm.expect(json.errors.cover).to.include('Cover harus berupa gambar.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "Cover Salah {{run_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "type",
+                  "value": "anime",
+                  "type": "text"
+                },
+                {
+                  "key": "release_year",
+                  "value": "2025",
+                  "type": "text"
+                },
+                {
+                  "key": "rating",
+                  "value": "8",
+                  "type": "text"
+                },
+                {
+                  "key": "episodes",
+                  "value": "12",
+                  "type": "text"
+                },
+                {
+                  "key": "studio",
+                  "value": "Studio Uji",
+                  "type": "text"
+                },
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": "bukan-gambar.txt"
+                }
+              ]
+            },
+            "description": "Setelah import ke Postman, pilih ulang file bukan-gambar.txt di tab Body > form-data."
+          }
+        },
+        {
+          "name": "PATCH data (cover lama tetap)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Rating berubah', () => pm.expect(json.data.rating).to.eql(9.1));",
+                  "pm.test('Cover lama tetap', () => pm.expect(json.data.cover_path).to.eql(pm.collectionVariables.get('cover_path_old')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media/{{media_cover_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 9.1,\n  \"genres\": [\n    \"Action\",\n    \"Drama\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST + _method=PATCH ganti cover",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Judul berubah', () => pm.expect(json.data.title).to.include('(Edit)'));",
+                  "pm.test('Cover berganti', () => pm.expect(json.data.cover_path).to.not.eql(pm.collectionVariables.get('cover_path_old')));",
+                  "pm.test('Rating hasil PATCH sebelumnya tetap', () => pm.expect(json.data.rating).to.eql(9.1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media/{{media_cover_id}}",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "value": "PATCH",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Anime Cover {{run_id}} (Edit)",
+                  "type": "text"
+                },
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": "cover-2.png"
+                }
+              ]
+            },
+            "description": "Setelah import ke Postman, pilih ulang file cover-2.png di tab Body > form-data."
+          }
+        },
+        {
+          "name": "Cover lama sudah dihapus",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cover lama tidak bisa dibuka lagi', () => pm.expect(pm.response.code).to.not.eql(200));",
+                  "pm.test('Bukan gambar', () => pm.expect(pm.response.headers.get('Content-Type') || '').to.not.include('image/'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{cover_url}}",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "File lama tidak ada lagi. Laravel 12 menjawab 403 (route storage.local), bukan 404."
+          }
+        },
+        {
+          "name": "Hapus media (anime)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Ada message', () => pm.expect(json.message).to.include('berhasil dihapus'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media/{{media_anime_id}}"
+          }
+        },
+        {
+          "name": "GAGAL: hapus lagi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media/{{media_anime_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "C. KOLEKSI (token user)",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{token_user}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Tambah ke koleksi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('media_id cocok', () => pm.expect(json.data.media_id).to.eql(Number(pm.collectionVariables.get('media_ln_id'))));",
+                  "pm.test('Progres awal 0', () => pm.expect(json.data.progress).to.eql(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/collection",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"media_id\": \"{{media_ln_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Lihat koleksi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Berisi media tadi', () => pm.expect(json.data.map(i => i.media_id)).to.include(Number(pm.collectionVariables.get('media_ln_id'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/collection"
+          }
+        },
+        {
+          "name": "GAGAL: media sama dua kali",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "const json = pm.response.json();",
+                  "pm.test('Pesan sudah ada', () => pm.expect(json.message).to.include('sudah ada di koleksi'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/collection",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"media_id\": \"{{media_ln_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GAGAL: media tidak ada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
+                  "const json = pm.response.json();",
+                  "pm.test('errors.media_id ada', () => pm.expect(json.errors).to.have.property('media_id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/collection",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"media_id\": 999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ubah progres",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Progres 60', () => pm.expect(json.data.progress).to.eql(60));",
+                  "pm.test('Persentase 50', () => pm.expect(json.data.percentage).to.eql(50));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/collection/{{media_ln_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"progress\": 60\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GAGAL: progres melebihi total",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
+                  "const json = pm.response.json();",
+                  "pm.test('errors.progress ada', () => pm.expect(json.errors).to.have.property('progress'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/collection/{{media_ln_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"progress\": 999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hapus dari koleksi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Pesan dihapus', () => pm.expect(json.message).to.include('dihapus dari koleksi'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/collection/{{media_ln_id}}"
+          }
+        },
+        {
+          "name": "GAGAL: hapus lagi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/collection/{{media_ln_id}}"
+          }
+        },
+        {
+          "name": "Daftar pengguna",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Array tidak kosong', () => pm.expect(json.data).to.be.an('array').that.is.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/users"
+          }
+        },
+        {
+          "name": "Detail pengguna (id 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Username habibi', () => pm.expect(json.data.username).to.eql('habibi'));",
+                  "pm.test('Ada koleksi', () => pm.expect(json.data.collection).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/users/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "D. DITOLAK",
+      "item": [
+        {
+          "name": "Tanpa token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "const json = pm.response.json();",
+                  "pm.test('Ada message', () => pm.expect(json.message).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/collection",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Token rusak",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/collection",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "token.rusak.123",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "User membuka Creator Studio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));",
+                  "const json = pm.response.json();",
+                  "pm.test('Pesan Forbidden', () => pm.expect(json.message).to.include('Forbidden'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_user}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "User menambah di Creator Studio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Tidak Boleh {{run_id}}\",\n  \"type\": \"anime\",\n  \"release_year\": 2024,\n  \"rating\": 8.2,\n  \"genres\": [\n    \"Action\",\n    \"Fantasy\"\n  ],\n  \"episodes\": 12,\n  \"studio\": \"Studio Uji\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_user}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "User menghapus di Creator Studio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media/{{media_ln_id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_user}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Bersihkan data uji: hapus light novel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media/{{media_ln_id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_creator}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Bersihkan data uji: hapus manga",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media/{{media_manga_id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_creator}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Bersihkan data uji: hapus anime cover",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media/{{media_cover_id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_creator}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Logout user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Pesan logout', () => pm.expect(json.message).to.eql('Logout berhasil'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/logout",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_user}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Logout creator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/logout",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_creator}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Token lama user dipakai lagi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_user}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Token lama creator dipakai lagi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/creator/media",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_creator}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api",
+      "type": "string"
+    },
+    {
+      "key": "run_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_user",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_creator",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "creator_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "media_anime_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "media_ln_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "media_manga_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "media_cover_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cover_url",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cover_path_old",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

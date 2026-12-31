@@ -21,8 +21,21 @@ class MediaResource extends JsonResource
             'details'      => $this->extraInfo(),
             'action'       => $this->getActionVerb() . ' sekarang di FlipPlay',
 
-            // Relasi: hanya muncul kalau di-load
-            'collected_by' => UserResource::collection($this->whenLoaded('users')),
+            // [Modul 5] Cover & creator
+            'cover_path'   => $this->cover_path,
+            'cover_url'    => $this->getCoverUrl(),
+            'creator'      => $this->whenLoaded('creator', fn () => $this->creator ? [
+                'id'       => $this->creator->id,
+                'username' => $this->creator->username,
+            ] : null),
+
+            // Relasi: hanya muncul kalau di-load.
+            // [Modul 6] GET /api/media/{id} publik, jadi email & role TIDAK ditampilkan.
+            'collected_by' => $this->whenLoaded('users', fn () => $this->users->map(fn ($user) => [
+                'id'       => $user->id,
+                'username' => $user->username,
+                'progress' => (int) $user->pivot->progress,
+            ])),
         ];
     }
 

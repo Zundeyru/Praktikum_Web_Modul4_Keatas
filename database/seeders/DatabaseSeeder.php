@@ -39,7 +39,7 @@ class DatabaseSeeder extends Seeder
         }
 
         // Dari $user = new User("habibi", ...) + koleksi awalnya [media_id => progress]
-        $habibi = User::create(['username' => 'habibi', 'email' => 'habibi@flipplay.id']);
+        $habibi = User::create(['username' => 'habibi', 'email' => 'habibi@flipplay.id', 'password' => 'password123']); // [Modul 5]
         $habibi->collection()->attach([
             1  => ['progress' => 28],
             5  => ['progress' => 7],
@@ -48,6 +48,10 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // Pengguna kedua (koleksi kosong) untuk pengujian
-        User::create(['username' => 'iqbal', 'email' => 'iqbal@flipplay.id']);
+        User::create(['username' => 'iqbal', 'email' => 'iqbal@flipplay.id', 'password' => 'password123']); // [Modul 5]
+
+        // [Modul 5] Buat akun creator, lalu jadikan dia pemilik semua media katalog
+        $this->call(CreatorSeeder::class);
+        Media::query()->update(['creator_id' => User::where('email', 'creator@flipplay.id')->value('id')]);
     }
 }

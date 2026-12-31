@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+/* Warna utama FlipPlay */
+@theme {
+  --color-brand-50: #fff1f2;
+  --color-brand-100: #ffe1e4;
+  --color-brand-300: #fd9aa6;
+  --color-brand-400: #fb6b7d;
+  --color-brand-500: #f43f5e;
+  --color-brand-600: #e11d48;
+  --color-brand-700: #be123c;
+  --font-sans: "Inter", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  body {
+    @apply min-h-screen bg-slate-950 text-slate-100 antialiased;
+  }
+}
+
+@layer components {
+  /* Input dan label form */
+  .label {
+    @apply mb-1 block text-sm font-medium text-slate-300;
+  }
+  .input {
+    @apply w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .input.is-invalid {
+    @apply border-red-500 focus:border-red-500 focus:ring-red-500/30;
+  }
+  .field-error {
+    @apply mt-1 text-xs text-red-400;
+  }
+
+  /* Tombol */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-brand-600 text-white hover:bg-brand-500;
+  }
+  .btn-ghost {
+    @apply border border-slate-700 text-slate-200 hover:bg-slate-800;
+  }
+  .btn-danger {
+    @apply border border-red-500/40 text-red-300 hover:bg-red-500/10;
+  }
+
+  /* Kotak pesan */
+  .alert {
+    @apply rounded-lg border px-4 py-3 text-sm;
+  }
+  .alert-success {
+    @apply border-emerald-500/40 bg-emerald-500/10 text-emerald-200;
+  }
+  .alert-error {
+    @apply border-red-500/40 bg-red-500/10 text-red-200;
+  }
+  .alert-info {
+    @apply border-sky-500/40 bg-sky-500/10 text-sky-200;
+  }
+
+  .card {
+    @apply rounded-2xl border border-white/10 bg-slate-900/70;
+  }
+
+  /* ===== Hiasan tampilan ===== */
+  .eyebrow {
+    @apply text-xs font-semibold tracking-[0.2em] text-brand-300 uppercase;
+  }
+  .text-gradient {
+    @apply bg-linear-to-r from-brand-400 via-fuchsia-400 to-amber-300 bg-clip-text text-transparent;
+  }
+  /* Cahaya lembut di latar belakang */
+  .glow {
+    @apply pointer-events-none absolute -top-40 left-1/2 h-128 w-240 -translate-x-1/2 rounded-full bg-brand-600/20 blur-3xl;
+  }
+  .card-glass {
+    @apply rounded-2xl border border-white/10 bg-slate-900/70 shadow-2xl shadow-black/40 backdrop-blur;
+  }
+  .check {
+    @apply grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-600/20 text-sm font-bold text-brand-300;
+  }
+
+  /* Tumpukan poster di panel login */
+  .poster-stack {
+    @apply relative h-64;
+  }
+  .poster {
+    @apply absolute top-0 flex h-56 w-40 items-end rounded-2xl p-4 text-lg font-extrabold text-white shadow-2xl shadow-black/50 ring-1 ring-white/10;
+  }
+  .poster:nth-child(1) { left: 0; transform: rotate(-8deg); }
+  .poster:nth-child(2) { left: 7rem; transform: rotate(-2deg) translateY(-0.5rem); }
+  .poster:nth-child(3) { left: 14rem; transform: rotate(4deg); }
+  .poster:nth-child(4) { left: 21rem; transform: rotate(10deg) translateY(0.75rem); }
+
+  /* Tombol akun demo di halaman login */
+  .demo-account {
+    @apply flex flex-col items-start rounded-lg border border-white/10 bg-slate-800/40 px-3 py-2 text-left text-sm transition hover:border-brand-500/60 hover:bg-slate-800;
+  }
+
+  /* Indikator memuat */
+  .spinner {
+    @apply inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent;
+  }
+}

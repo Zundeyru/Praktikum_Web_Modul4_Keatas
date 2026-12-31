@@ -13,6 +13,7 @@ class UserResource extends JsonResource
             'id'               => $this->id,
             'username'         => $this->username,
             'email'            => $this->email,
+            'role'             => $this->role, // [Modul 5]
             'progress'         => $this->whenPivotLoaded('collections', fn () => $this->pivot->progress),
             'collection_count' => $this->whenCounted('collection'),
             'collection'       => CollectionItemResource::collection($this->whenLoaded('collection')),

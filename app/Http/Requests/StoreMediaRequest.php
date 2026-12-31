@@ -2,12 +2,16 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\MediaValidationMessages;
 use App\Models\Media;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StoreMediaRequest extends FormRequest
 {
+    // [Modul 6] messages() dan attributes() berbahasa Indonesia ada di trait ini
+    use MediaValidationMessages;
+
     public function authorize(): bool
     {
         return true;
@@ -35,18 +39,9 @@ class StoreMediaRequest extends FormRequest
             'chapters'   => 'required_if:type,manga,light_novel|nullable|integer|min:1',
             'is_ongoing' => 'nullable|boolean',
             'volumes'    => 'required_if:type,light_novel|nullable|integer|min:1',
-        ];
-    }
 
-    public function messages(): array
-    {
-        return [
-            'title.required' => 'Judul media wajib diisi.',
-            'title.unique'   => 'Media dengan judul dan jenis yang sama sudah ada di library.',
-            'type.required'  => 'Jenis media wajib diisi.',
-            'type.in'        => 'Jenis media harus: anime, drama, manga, atau light_novel.',
-            'rating.between' => 'Rating harus angka 0-10.',
-            'required_if'    => ':attribute wajib diisi untuk jenis media ini.',
+            // [Modul 5] Upload cover (maks 2 MB)
+            'cover'      => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ];
     }
 }

@@ -2,12 +2,16 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\MediaValidationMessages;
 use App\Models\Media;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class UpdateMediaRequest extends FormRequest
 {
+    // [Modul 6] messages() dan attributes() berbahasa Indonesia ada di trait ini
+    use MediaValidationMessages;
+
     public function authorize(): bool
     {
         return true;
@@ -36,15 +40,9 @@ class UpdateMediaRequest extends FormRequest
             'chapters'            => 'sometimes|nullable|integer|min:1',
             'is_ongoing'          => 'sometimes|nullable|boolean',
             'volumes'             => 'sometimes|nullable|integer|min:1',
-        ];
-    }
 
-    public function messages(): array
-    {
-        return [
-            'title.required' => 'Judul media wajib diisi.',
-            'title.unique'   => 'Media dengan judul dan jenis yang sama sudah ada di library.',
-            'rating.between' => 'Rating harus angka 0-10.',
+            // [Modul 5] Upload cover (maks 2 MB)
+            'cover'               => 'sometimes|image|mimes:jpg,jpeg,png,webp|max:2048',
         ];
     }
 }

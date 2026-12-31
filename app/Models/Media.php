@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Facades\Storage;
 
 class Media extends Model
 {
@@ -15,6 +17,7 @@ class Media extends Model
         'title', 'type', 'release_year', 'rating', 'genres',
         'episodes', 'minutes_per_episode', 'studio', 'country',
         'author', 'chapters', 'is_ongoing', 'volumes',
+        'creator_id', 'cover_path', // [Modul 5]
     ];
 
     protected function casts(): array
@@ -42,6 +45,18 @@ class Media extends Model
         return $this->belongsToMany(User::class, 'collections')
             ->withPivot('progress')
             ->withTimestamps();
+    }
+
+    // [Modul 5] Creator pemilik media ini
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'creator_id');
+    }
+
+    // [Modul 5] URL publik cover (null kalau belum ada)
+    public function getCoverUrl(): ?string
+    {
+        return $this->cover_path ? Storage::disk('public')->url($this->cover_path) : null;
     }
 
     // ===== Method yang dipindahkan dari Modul 3 =====

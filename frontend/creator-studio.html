@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FlipPlay — Creator Studio</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <!-- Peringatan jika halaman tidak dibuka lewat Vite (misalnya Live Server) -->
+    <script>
+      window.addEventListener('load', function () {
+        if (getComputedStyle(document.body).backgroundColor !== 'rgba(0, 0, 0, 0)') return;
+        var box = document.createElement('div');
+        box.style.cssText = 'margin:16px;padding:16px;border:2px solid #e11d48;border-radius:8px;font:16px/1.5 sans-serif;background:#fff1f2;color:#111';
+        box.innerHTML = '<b>Halaman ini harus dibuka lewat Vite, bukan Live Server.</b><br>Jalankan <code>npm run dev</code> di folder <code>frontend</code>, lalu buka <a href="http://localhost:5173/">http://localhost:5173</a>.';
+        document.body.prepend(box);
+      });
+    </script>
+  </head>
+  <body>
+    <header id="app-header" class="sticky top-0 z-40 border-b border-white/5 bg-slate-950/80 backdrop-blur"></header>
+
+    <!-- Disembunyikan sampai route guard di creator-studio.js mengizinkan -->
+    <main id="studio-page" class="mx-auto max-w-6xl px-4 py-8" hidden>
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p class="text-sm font-semibold tracking-widest text-brand-300 uppercase">Creator Studio</p>
+          <h1 class="text-3xl font-extrabold tracking-tight">Kelola konten Anda</h1>
+        </div>
+      </div>
+
+      <div id="page-alert" class="mb-6" hidden></div>
+
+      <div class="grid gap-6 lg:grid-cols-[minmax(0,26rem)_1fr]">
+        <!-- ===== Form tambah / edit ===== -->
+        <section class="card h-fit p-5 lg:sticky lg:top-20" aria-labelledby="form-title">
+          <div class="mb-4 flex items-center justify-between gap-2">
+            <h2 id="form-title" class="text-lg font-bold">Tambah konten</h2>
+            <button id="cancel-edit" type="button" class="btn btn-ghost px-3 py-1" hidden>Batal edit</button>
+          </div>
+
+          <form id="media-form" class="space-y-4" novalidate>
+            <div>
+              <label for="title" class="label">Judul</label>
+              <input id="title" name="title" type="text" class="input" placeholder="Contoh: Frieren" />
+              <p class="field-error" data-error-for="title" hidden></p>
+            </div>
+
+            <div>
+              <label for="type" class="label">Jenis media</label>
+              <select id="type" name="type" class="input">
+                <option value="anime">Anime</option>
+                <option value="drama">Drama</option>
+                <option value="manga">Manga</option>
+                <option value="light_novel">Light Novel</option>
+              </select>
+              <p id="type-hint" class="mt-1 text-xs text-slate-500" hidden>Jenis media tidak bisa diubah saat edit.</p>
+              <p class="field-error" data-error-for="type" hidden></p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="release_year" class="label">Tahun rilis</label>
+                <input id="release_year" name="release_year" type="number" class="input" placeholder="2024" />
+                <p class="field-error" data-error-for="release_year" hidden></p>
+              </div>
+              <div>
+                <label for="rating" class="label">Rating (0–10)</label>
+                <input id="rating" name="rating" type="number" step="0.1" class="input" placeholder="8.5" />
+                <p class="field-error" data-error-for="rating" hidden></p>
+              </div>
+            </div>
+
+            <div>
+              <label for="genres" class="label">Genre</label>
+              <input id="genres" name="genres" type="text" class="input" placeholder="Pisahkan dengan koma: Action, Fantasy" />
+              <p class="field-error" data-error-for="genres" hidden></p>
+            </div>
+
+            <!-- ===== Field khusus jenis (data-types = jenis yang memakai field ini) ===== -->
+            <div class="grid grid-cols-2 gap-3" data-types="anime drama">
+              <div data-types="anime drama">
+                <label for="episodes" class="label">Jumlah episode</label>
+                <input id="episodes" name="episodes" type="number" class="input" placeholder="12" />
+                <p class="field-error" data-error-for="episodes" hidden></p>
+              </div>
+              <div data-types="anime drama">
+                <label for="minutes_per_episode" class="label">Menit/episode <span class="text-slate-500">(opsional)</span></label>
+                <input id="minutes_per_episode" name="minutes_per_episode" type="number" class="input" placeholder="24" />
+                <p class="field-error" data-error-for="minutes_per_episode" hidden></p>
+              </div>
+            </div>
+
+            <div data-types="anime">
+              <label for="studio" class="label">Studio</label>
+              <input id="studio" name="studio" type="text" class="input" placeholder="Contoh: MAPPA" />
+              <p class="field-error" data-error-for="studio" hidden></p>
+            </div>
+
+            <div data-types="drama">
+              <label for="country" class="label">Negara</label>
+              <input id="country" name="country" type="text" class="input" placeholder="Contoh: Korea Selatan" />
+              <p class="field-error" data-error-for="country" hidden></p>
+            </div>
+
+            <div data-types="manga light_novel">
+              <label for="author" class="label">Penulis</label>
+              <input id="author" name="author" type="text" class="input" placeholder="Contoh: Eiichiro Oda" />
+              <p class="field-error" data-error-for="author" hidden></p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3" data-types="manga light_novel">
+              <div data-types="manga light_novel">
+                <label for="chapters" class="label">Jumlah chapter</label>
+                <input id="chapters" name="chapters" type="number" class="input" placeholder="100" />
+                <p class="field-error" data-error-for="chapters" hidden></p>
+              </div>
+              <div data-types="light_novel">
+                <label for="volumes" class="label">Jumlah volume</label>
+                <input id="volumes" name="volumes" type="number" class="input" placeholder="10" />
+                <p class="field-error" data-error-for="volumes" hidden></p>
+              </div>
+            </div>
+
+            <div data-types="manga">
+              <label class="flex items-center gap-2 text-sm text-slate-300">
+                <input id="is_ongoing" name="is_ongoing" type="checkbox" class="h-4 w-4 accent-brand-600" />
+                Masih ongoing (belum tamat)
+              </label>
+              <p class="field-error" data-error-for="is_ongoing" hidden></p>
+            </div>
+
+            <!-- ===== Cover ===== -->
+            <div>
+              <label for="cover" class="label">Cover <span class="text-slate-500">(jpg, jpeg, png, webp · maks 2 MB)</span></label>
+              <input id="cover" name="cover" type="file" accept="image/jpeg,image/png,image/webp" class="input file:mr-3 file:rounded-md file:border-0 file:bg-slate-800 file:px-3 file:py-1 file:text-slate-200" />
+              <p class="field-error" data-error-for="cover" hidden></p>
+              <figure id="cover-preview" class="mt-3 flex items-center gap-3" hidden>
+                <img id="cover-preview-img" alt="Pratinjau cover" class="h-28 w-20 rounded-lg border border-slate-700 object-cover" />
+                <figcaption id="cover-preview-caption" class="text-xs text-slate-400"></figcaption>
+              </figure>
+            </div>
+
+            <div id="form-alert" hidden></div>
+
+            <button id="submit-button" type="submit" class="btn btn-primary w-full">Simpan konten</button>
+          </form>
+        </section>
+
+        <!-- ===== Daftar konten milik creator ===== -->
+        <section aria-labelledby="list-title">
+          <div class="mb-3 flex items-center justify-between">
+            <h2 id="list-title" class="text-lg font-bold">Konten saya</h2>
+            <span id="list-count" class="text-sm text-slate-400"></span>
+          </div>
+          <div id="media-list" aria-live="polite"></div>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="/src/pages/creator-studio.js"></script>
+  </body>
+</html>

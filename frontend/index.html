@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FlipPlay — Katalog</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <!-- Peringatan jika halaman tidak dibuka lewat Vite (misalnya Live Server) -->
+    <script>
+      window.addEventListener('load', function () {
+        if (getComputedStyle(document.body).backgroundColor !== 'rgba(0, 0, 0, 0)') return;
+        var box = document.createElement('div');
+        box.style.cssText = 'margin:16px;padding:16px;border:2px solid #e11d48;border-radius:8px;font:16px/1.5 sans-serif;background:#fff1f2;color:#111';
+        box.innerHTML = '<b>Halaman ini harus dibuka lewat Vite, bukan Live Server.</b><br>Jalankan <code>npm run dev</code> di folder <code>frontend</code>, lalu buka <a href="http://localhost:5173/">http://localhost:5173</a>.';
+        document.body.prepend(box);
+      });
+    </script>
+  </head>
+  <body>
+    <header id="app-header" class="sticky top-0 z-40 border-b border-white/5 bg-slate-950/80 backdrop-blur"></header>
+
+    <main class="relative mx-auto max-w-6xl px-4 py-8">
+      <!-- Pesan dari halaman sebelumnya (login, logout, dsb.) -->
+      <div id="page-alert" class="mb-6" hidden></div>
+
+      <section class="relative mb-8 overflow-hidden rounded-3xl border border-white/10 bg-slate-900/60 p-6 sm:p-12">
+        <div class="glow" aria-hidden="true"></div>
+        <div class="relative grid items-center gap-8 lg:grid-cols-[1fr_auto]">
+          <div>
+            <p class="eyebrow">Anime · Drama · Manga · Light Novel</p>
+            <h1 class="mt-3 max-w-2xl text-3xl leading-tight font-extrabold tracking-tight sm:text-5xl">
+              Temukan tontonan dan bacaan <span class="text-gradient">berikutnya.</span>
+            </h1>
+            <p class="mt-4 max-w-xl text-slate-300">Jelajahi katalog FlipPlay, lalu simpan judul favorit ke koleksi Anda untuk mencatat progres.</p>
+            <a href="#filter-form" class="btn btn-primary mt-6 px-5 py-2.5">Jelajahi katalog</a>
+          </div>
+          <div class="poster-stack hidden w-[34rem] lg:block" aria-hidden="true">
+            <div class="poster bg-linear-to-br from-rose-500 to-purple-900"><span>Anime</span></div>
+            <div class="poster bg-linear-to-br from-sky-500 to-indigo-900"><span>Drama</span></div>
+            <div class="poster bg-linear-to-br from-amber-400 to-red-900"><span>Manga</span></div>
+            <div class="poster bg-linear-to-br from-emerald-400 to-teal-900"><span>Light Novel</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pencarian, filter jenis, dan urutan -->
+      <form id="filter-form" class="card mb-6 grid gap-3 p-4 sm:grid-cols-[1fr_auto_auto]" role="search" novalidate>
+        <div>
+          <label for="search" class="sr-only">Cari judul</label>
+          <input id="search" name="search" type="search" class="input" placeholder="Cari judul, misalnya: Frieren" autocomplete="off" />
+        </div>
+        <div>
+          <label for="type" class="sr-only">Jenis media</label>
+          <select id="type" name="type" class="input">
+            <option value="">Semua jenis</option>
+            <option value="anime">Anime</option>
+            <option value="drama">Drama</option>
+            <option value="manga">Manga</option>
+            <option value="light_novel">Light Novel</option>
+          </select>
+        </div>
+        <div>
+          <label for="sort" class="sr-only">Urutkan</label>
+          <select id="sort" name="sort" class="input">
+            <option value="">Terbaru</option>
+            <option value="top">Rating tertinggi</option>
+          </select>
+        </div>
+      </form>
+
+      <p id="catalog-summary" class="mb-4 text-sm text-slate-400" aria-live="polite"></p>
+      <div id="catalog" aria-live="polite"></div>
+    </main>
+
+    <script type="module" src="/src/pages/home.js"></script>
+  </body>
+</html>
